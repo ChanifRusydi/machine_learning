@@ -358,7 +358,8 @@ def main():
     seam_megapix = args.seam_megapix
     compose_megapix = args.compose_megapix
     conf_thresh = args.conf_thresh
-    ba_refine_mask = args.ba_refine_mask
+    # ba_refine_mask = args.ba_refine_mask
+    ba_refine_mask='_____'
     wave_correct = WAVE_CORRECT_CHOICES[args.wave_correct]
     if args.save_graph is None:
         save_graph = False
@@ -437,9 +438,9 @@ def main():
     img_names = img_names_subset
     full_img_sizes = full_img_sizes_subset
     num_images = len(img_names)
-    if num_images < 2:
-        print("Need more images")
-        exit()
+    # if num_images < 2:
+    #     print("Need more images")
+    #     exit()
 
     estimator = ESTIMATOR_CHOICES[args.estimator]()
     b, cameras = estimator.apply(features, p, None)
