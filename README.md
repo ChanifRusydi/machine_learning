@@ -29,9 +29,10 @@ Scripts and notebooks reference files by relative path from the repo root, so ru
 
 All weights are published in release
 [models-v2](https://github.com/ChanifRusydi/machine_learning/releases/tag/models-v2)
-(with SHA-256 checksums). For now the `*.pt` files are **also tracked** in git, so the Jetson can `git pull` them.
+(with SHA-256 checksums). They are **not tracked in git** (`*.pt` is in `.gitignore`).
+`script.sh` runs the download script automatically on the Jetson before starting the app.
 
-To download/verify them (e.g. on a fresh clone or the Jetson):
+To download/verify them manually (e.g. after a fresh clone):
 
 ```bash
 ./scripts/get_models.sh          # skips files that already match the checksum
