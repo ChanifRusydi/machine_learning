@@ -20,19 +20,30 @@ on a Jetson Nano behind a Streamlit UI.
 | `results/` | Charts and class-count stats |
 | `paper/` | IEEE conference paper (`ieee-conference/`), MDPI drafts, templates |
 | `archive/` | Patches of old stashes kept for reference |
+| `scripts/get_models.sh` | Downloads + verifies model weights from the GitHub Release |
 | `package.json` | stlite/Electron desktop packaging of the Streamlit app |
 
 Scripts and notebooks reference files by relative path from the repo root, so run them from here.
 
 ## Model weights
 
-`*.pt` files are **intentionally tracked** in git so the Jetson can `git pull` them.
+All weights are published in release
+[models-v2](https://github.com/ChanifRusydi/machine_learning/releases/tag/models-v2)
+(with SHA-256 checksums). For now the `*.pt` files are **also tracked** in git, so the Jetson can `git pull` them.
+
+To download/verify them (e.g. on a fresh clone or the Jetson):
+
+```bash
+./scripts/get_models.sh          # skips files that already match the checksum
+./scripts/get_models.sh --force  # re-download everything
+```
 
 | File | Notes |
 |---|---|
 | `best_yolov8.pt` (= `streamlit_app/best_yolov8.pt`) | Model used by the app |
-| `exp100.pt` | Also published in [release v1](https://github.com/ChanifRusydi/machine_learning/releases/tag/v1) |
-| `updated-model_yolov8.pt`, `yolov8n.pt`, `yolov7.pt` | Other / pretrained weights |
+| `exp100.pt` | 100-epoch model, also in [release v1](https://github.com/ChanifRusydi/machine_learning/releases/tag/v1) |
+| `updated-model_yolov8.pt` | Updated YOLOv8n model |
+| `yolov8n.pt`, `yolov7.pt` | Pretrained base weights, archived copies of the exact files used in the research |
 
 Also on GCS: `https://storage.googleapis.com/coco-traffic/YOLOv8%20model/exp8_COCO_Original.pt`
 
