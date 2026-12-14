@@ -1,57 +1,62 @@
-from PySide6.QtCore import *
-from PySide6.QtGui import *
-# from PySide6.QtWidgets import *
-from PySide6 import QtWidgets
-from PySide6.QtGui import QWindow
-
+import streamlit as st
 import cv2
-import sys
+import logging
 
-class MyWidget(QtWidgets.QWidget):
-    def __init__(self):
-        super().__init__()
-        # self.video_size = QSize(720,480)
-        self.setup_ui()
-        self.setup_camera()
+logging.basicConfig(filename='logfile.txt',filemode='a',format='%(asctime)s - %(message)s',
+                    datefmt='%d-%b-%y %H:%M:%S',
+                    level=logging.DEBUG)
+logging.info('Start Python Streamlit App')
+logger = logging.getLogger(__name__)
+ 
 
-    def setup_ui(self):
-        """Initialize widgets.
-        """
-        self.image_label = QtWidgets.QLabel()
-        # self.image_label.setFixedSize(self.video_size)
+def show_result_image(image):
+    st.image(image, channels="BGR")
 
-        # self.quit_button = QtWidgets.QPushButton("Quit")
-        # self.quit_button.clicked.connect(self.close)
 
-        self.main_layout = QtWidgets.QVBoxLayout()
-        self.main_layout.addWidget(self.image_label)
-        # self.main_layout.addWidget(self.quit_button)
+def image_stitching(image1, image2):
+    return status, image
 
-        self.setLayout(self.main_layout)
-
-    def setup_camera(self):
-        """Initialize camera.
-        """
-        self.capture = cv2.VideoCapture(1)
-        # self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, self.video_size.width())
-        # self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, self.video_size.height())
-
-        self.timer = QTimer()
-        self.timer.timeout.connect(self.display_video_stream)
-        self.timer.start(30)
-
-    def display_video_stream(self):
-        """Read frame from camera and repaint QLabel widget.
-        """
-        _, frame = self.capture.read()
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frame = cv2.flip(frame, 1)
-        image = QImage(frame, frame.shape[1], frame.shape[0], 
-                       frame.strides[0], QImage.Format_RGB888)
-        self.image_label.setPixmap(QPixmap.fromImage(image))
+def main():
+    st.set_page_config(layout="wide")
+    camera1 = cv2.VideoCapture(0)
+    camera2 = cv2.VideoCapture(1)
+    with st.container():
+        camera1_placeholder, camera2_placeholder = st.columns([0.5, 0.5])
+        
+        camera1_placeholder.header("Camera 1")
+        camera2_placeholder.header("Camera 2")
+        # ret1, frame1 = camera1.read()
+        # ret2, frame2 = camera2.read()
+        while True:
+            # if status1 and status2:
+            #     _, frame1 = camera1.retrieve()
+            #     _, frame2 = camera2.retrieve()
+            #     break
+            # elif status1 and not status2:
+            #     _, frame1 = camera1.retrieve()
+            #     camera1_placeholder.image(frame1, use_column_width=True)
+            #     if cv2.waitKey(1) & 0xFF == ord("q") or stop_button:
+            #         camera1.release()
+            #         break
+            #     continue
+            # elif status2 and not status1:
+            #     _, frame2 = camera2.retrieve()
+            #     camera2_placeholder.image(frame2)
+            #     if cv2.waitKey(1) & 0xFF == ord("q") or stop_button:
+            #         camera2.release()
+            #         break
+            camera1_placeholder, camera2_placeholder = st.empty(), st.empty()
+            ret1, frame1 = camera1.read()
+            ret2, frame2 = camera2.read()
+            if ret1 and ret2:
+                camera1_placeholder.image(frame1, use_column_width=True)
+                camera2_placeholder.image(frame2, use_column_width=True)
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    camera1.release()
+                    break
+            else:
+                camera1_placeholder.write("Camera 1 is not available")
+                camera2_placeholder.write("Camera 2 is not available")
 
 if __name__ == "__main__":
-    app = QtWidgets.QApplication([])
-    window = MyWidget()
-    window.showFullScreen()
-    sys.exit(app.exec())
+    main()
