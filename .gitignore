@@ -1,5 +1,9 @@
-# NOTE: *.pt model weights and *.zip archives are tracked ON PURPOSE
-# (used to move models between the dev PC and the Jetson Nano). Don't ignore them.
+# NOTE: *.zip archives are tracked ON PURPOSE.
+# Model weights (*.pt) live in the GitHub Release "models-v2";
+# fetch them with ./scripts/get_models.sh
+
+# --- Model weights ---
+*.pt
 
 # --- Datasets / external repos (large, downloaded separately) ---
 yolov7
