@@ -1,8 +1,5 @@
 import cv2
 import argparse
-import time
-
-import platform
 import sys
 
 def get_matcher():
