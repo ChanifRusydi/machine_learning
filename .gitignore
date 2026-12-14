@@ -1,15 +1,46 @@
+# NOTE: *.pt model weights and *.zip archives are tracked ON PURPOSE
+# (used to move models between the dev PC and the Jetson Nano). Don't ignore them.
+
+# --- Datasets / external repos (large, downloaded separately) ---
 yolov7
 coco
 UWH-6
-runs
-wandb
+train2017
 test2017.zip
 train2017.zip
 val2017.zip
 coco2017labels-segments.zip
 coco2017labels.zip
-train2017
 Video1.mp4
 Video2.mp4
+
+# --- Training / experiment outputs ---
+runs
+wandb
+
+# --- Node / Electron (stlite desktop app) ---
 node_modules
 build
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- LaTeX build artifacts (keep .tex, .bib, .bbl, .pdf) ---
+*.aux
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
