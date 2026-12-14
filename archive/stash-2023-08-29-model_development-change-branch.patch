@@ -1,0 +1,49 @@
+diff --git a/streamlit_app/image_stitching.py b/streamlit_app/image_stitching.py
+index 6d2c911a..78ae435e 100644
+--- a/streamlit_app/image_stitching.py
++++ b/streamlit_app/image_stitching.py
+@@ -77,18 +77,20 @@ def image_stitching(image1, image2):
+ 
+         img_feat = cv2.detail.computeImageFeatures2(features_finder, img)
+         features.append(img_feat)
+-
++        print( img_feat, '\n')
+         # this need to be adjusted
+         img = cv2.resize(src=full_img, dsize=None, fx=seam_scale, fy=seam_scale, interpolation=cv2.INTER_LINEAR_EXACT)
+         images.append(img)
+         cv2.imshow('img', img)
+     try:
+         p = matcher.apply2(features)
++        print('p', type(p), p)
+         matcher.collectGarbage()
+     except:
+         return -1, None
+ 
+-    indices = cv2.detail.leaveBiggestComponent(features, p, 0.3)
++    indices = cv2.detail.leaveBiggestComponent(features, p, 1)
++    print('indices', indices)
+     img_subset = []
+     img_names_subset = []
+     full_img_sizes_subset = []
+diff --git a/test_2.py b/test_2.py
+index ad0f513c..df7f5431 100644
+--- a/test_2.py
++++ b/test_2.py
+@@ -276,7 +276,7 @@ def get_compensator(args):
+ def main():
+     args = parser.parse_args()
+     # img_names = ['Intersect_kiri.jpg', 'Intersect_kanan.jpg']
+-    img_names = ['image1_60_left.jpg', 'image1_60_right.jpg']
++    img_names = ['images/image1_60_left.jpg', 'images/image1_60_right.jpg']
+     # img_names = ['frame1_kiri.jpg', 'frame2_kanan.jpg']
+     print(img_names)
+ 
+@@ -346,7 +346,7 @@ def main():
+             is_seam_scale_set = True
+         img_feat = cv.detail.computeImageFeatures2(finder, img)
+         features.append(img_feat)
+-        print(img_feat)
++        print(img_feat, "img_feat")
+         img = cv.resize(src=full_img, dsize=None, fx=seam_scale, fy=seam_scale, interpolation=cv.INTER_LINEAR_EXACT)
+         images.append(img)
+         cv.imshow("image", img)
