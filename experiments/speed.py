@@ -147,6 +147,8 @@ def main():
     ap.add_argument("videos", type=Path)
     ap.add_argument("--seconds", type=float, default=40)
     ap.add_argument("--per-pair", type=int, default=6)
+    ap.add_argument("--count", type=int, help="time exactly this many frame pairs")
+    ap.add_argument("--skip", nargs="*", default=[], help="configurations to leave out")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--save-frames", type=Path)
     args = ap.parse_args()
@@ -230,11 +232,14 @@ def main():
         "idle": meter.between(t0, time.perf_counter()), "configs": {}}
     print("power mode:", result["power_mode"], "| inference on:", device, flush=True)
     for name, step in configs.items():
+        if name in args.skip:
+            continue
         for k in range(WARMUP if "old" not in name else 2):
             step(*frames[order[k % len(order)]][:4])
         total, stages, begin, k = [], [], time.perf_counter(), 0
         least = 20 if args.seconds >= 5 else 2       # 2 for the self-test
-        while time.perf_counter() - begin < args.seconds or len(total) < least:
+        while (k < args.count if args.count else
+               time.perf_counter() - begin < args.seconds or len(total) < least):
             t = time.perf_counter()
             stages.append(step(*frames[order[k % len(order)]][:4]))
             total.append(time.perf_counter() - t)
@@ -253,8 +258,11 @@ def main():
             **power,
             "energy_j_per_frame": round(power["power_w"] / fps, 3)
             if power["power_w"] else None,
-            "all_ms": [round(float(v), 1) for v in ms]}
-        shown = {k: v for k, v in result["configs"][name].items() if k != "all_ms"}
+            "all_ms": [round(float(v), 1) for v in ms],
+            "all_stage_ms": [{s: round(1000 * v, 1) for s, v in x.items()}
+                             for x in stages],
+            "all_pairs": [frames[order[i % len(order)]][4] for i in range(len(ms))]}
+        shown = {k: v for k, v in result["configs"][name].items() if not k.startswith("all_")}
         print(name, shown, flush=True)
     meter.close()
     args.out.mkdir(parents=True, exist_ok=True)
