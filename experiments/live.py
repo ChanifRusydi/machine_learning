@@ -91,6 +91,7 @@ def main():
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     import torch
+    import ultralytics
     from ultralytics import YOLO
     device = ("cuda" if torch.cuda.is_available() else
               "mps" if torch.backends.mps.is_available() else "cpu")
@@ -155,6 +156,8 @@ def main():
            "l4t": shell("head -1 /etc/nv_tegra_release"),
            "power_mode": power_mode(), "inference_device": device,
            "opencv": cv2.__version__, "torch": torch.__version__,
+           "ultralytics": ultralytics.__version__,
+           "cpu_max_khz": shell("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq"),
            "date": time.strftime("%Y-%m-%d %H:%M:%S"), "alignment": alignment,
            "idle": meter.between(t0, time.perf_counter()), "configs": {}}
     args.out.mkdir(parents=True, exist_ok=True)

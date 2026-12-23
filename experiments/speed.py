@@ -60,8 +60,12 @@ class PowerMeter:
     def __init__(self):
         self.samples, self.process = [], None
         if shutil.which("tegrastats"):
+            command = ["tegrastats", "--interval", "200"]
+            if "Jetson Nano" in shell("tr -d '\\0' < /proc/device-tree/model") \
+                    and shell("sudo -n true && echo yes") == "yes":
+                command = ["sudo", "-n"] + command    # power needs root there
             self.process = subprocess.Popen(
-                ["tegrastats", "--interval", "200"], text=True,
+                command, text=True, stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             threading.Thread(target=self._read, daemon=True).start()
 
@@ -83,7 +87,10 @@ class PowerMeter:
 
     def close(self):
         if self.process:
-            self.process.terminate()
+            try:
+                self.process.terminate()
+            except PermissionError:      # run by sudo: stops when we exit
+                pass
 
 
 def load_frames(folder, data, per_pair=6):
@@ -150,6 +157,7 @@ def main():
     if not frames:
         raise SystemExit(f"no frames found in {args.videos}")
     import torch
+    import ultralytics
     from ultralytics import YOLO
     device = ("cuda" if torch.cuda.is_available() else
               "mps" if torch.backends.mps.is_available() else "cpu")
@@ -215,6 +223,8 @@ def main():
         "l4t": shell("head -1 /etc/nv_tegra_release"),
         "power_mode": power_mode(), "inference_device": device,
         "opencv": cv2.__version__, "torch": torch.__version__,
+        "ultralytics": ultralytics.__version__,
+        "cpu_max_khz": shell("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq"),
         "cpu_cores": shell("nproc") or None,
         "date": time.strftime("%Y-%m-%d %H:%M:%S"),
         "idle": meter.between(t0, time.perf_counter()), "configs": {}}

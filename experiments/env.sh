@@ -6,6 +6,13 @@ ENV_NAME=dashcam-paper
 VENV="$HOME/.venvs/$ENV_NAME"
 export PYTHONNOUSERSITE=1      # ignore packages from ~/.local
 
+# On the Jetson Nano, OpenBLAS picks the wrong CPU type and numpy crashes with
+# "illegal instruction". Power readings need root there (see PowerMeter).
+if tr -d '\0' 2>/dev/null < /proc/device-tree/model | grep -q "Jetson Nano"; then
+  export OPENBLAS_CORETYPE=ARMV8
+  [ ! -t 0 ] || sudo -v || true
+fi
+
 find_conda() {
   command -v conda 2>/dev/null && return
   for d in miniforge3 miniconda3 anaconda3 mambaforge; do
