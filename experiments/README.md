@@ -12,6 +12,7 @@ camera images and the panorama, not accuracy.
 | `quality.py`, `run_all.sh` | Per-frame stitching vs fixed alignment; detections |
 | `affine.py` | The per-frame comparison with a consistent affine pipeline |
 | `speed.py`, `run_timing.sh` | Speed and power per configuration and power mode |
+| `live.py`, `run_live.sh` | The same with two real webcams, including capture |
 | `summarize.py` | Writes `results/summary.md` |
 
 ## Timing on a Jetson

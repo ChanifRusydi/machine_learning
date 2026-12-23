@@ -153,6 +153,7 @@ def speed(lines):
     for path in sorted((RES / "speed").glob("*.json")):
         d = json.loads(path.read_text())
         lines += [f"## Speed: {d['device']}, mode {d['power_mode']}", "",
+                  f"Source: {d.get('source', 'recorded frames, capture not included')}. "
                   f"Inference on {d['inference_device']}, idle power "
                   f"{d['idle']['power_w']} W, {d['date']}.", ""]
         lines += table(["Configuration", "Frames", "FPS", "p5 ms", "Median ms", "p95 ms",
