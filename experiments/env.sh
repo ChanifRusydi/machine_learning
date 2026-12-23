@@ -26,7 +26,8 @@ find_python() {
 }
 
 need_python() {
-  PY="$(find_python)"
+  # DASHCAM_PYTHON selects an existing Python, e.g. the one on the Jetson Nano.
+  PY="${DASHCAM_PYTHON:-$(find_python)}"
   [ -n "$PY" ] || { echo "Run ./experiments/setup_orin.sh first."; exit 1; }
 }
 

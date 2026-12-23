@@ -8,13 +8,16 @@ if ! ls "$FRAMES"/*_left.jpg > /dev/null 2>&1; then
   echo "No frames in '$FRAMES'. Unpack dashcam_frames.tar.gz there first."; exit 1
 fi
 mkdir -p "$HERE/results"
+# The Jetson Nano has only 4 GB of memory: use 40 frame pairs instead of 120.
+PER_PAIR=6
+[ "$(awk '/MemTotal/ {print int($2 / 1e6)}' /proc/meminfo 2>/dev/null || echo 8)" -ge 6 ] || PER_PAIR=2
 
 echo "== Self-test"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-"$PY" "$HERE/speed.py" "$FRAMES" --seconds 0.5 --out "$TMP" > "$TMP/log" 2>&1 || {
+"$PY" "$HERE/speed.py" "$FRAMES" --per-pair "$PER_PAIR" --seconds 0.5 --out "$TMP" > "$TMP/log" 2>&1 || {
   tail -30 "$TMP/log"; echo "Self-test failed. Send me the lines above."; exit 1; }
 
 echo "== Measuring"
-"$PY" "$HERE/speed.py" "$FRAMES" 2>&1 | tee -a "$HERE/results/speed.log"
+"$PY" "$HERE/speed.py" "$FRAMES" --per-pair "$PER_PAIR" 2>&1 | tee -a "$HERE/results/speed.log"
 pack

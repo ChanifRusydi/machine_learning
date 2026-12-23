@@ -55,7 +55,7 @@ def power_mode():
 
 
 class PowerMeter:
-    """Board input power (VDD_IN) from tegrastats, sampled every 200 ms."""
+    """Board input power from tegrastats, sampled every 200 ms."""
 
     def __init__(self):
         self.samples, self.process = [], None
@@ -67,11 +67,12 @@ class PowerMeter:
 
     def _read(self):
         for line in self.process.stdout:
-            power = re.search(r"VDD_IN (\d+)mW", line)
-            heat = re.search(r"tj@([\d.]+)C", line, re.I)
+            # Orin: "VDD_IN 5079mW/5079mW", Jetson Nano: "POM_5V_IN 2532/2532"
+            power = re.search(r"(?:VDD_IN|POM_5V_IN) (\d+)", line)
+            heat = re.findall(r"\b(?:CPU|GPU|tj)@([\d.]+)C", line, re.I)
             if power:
                 self.samples.append((time.perf_counter(), int(power.group(1)) / 1000,
-                                     float(heat.group(1)) if heat else None))
+                                     max(map(float, heat)) if heat else None))
 
     def between(self, t0, t1):
         rows = [s for s in self.samples if t0 <= s[0] <= t1]
@@ -94,6 +95,8 @@ def load_frames(folder, data, per_pair=6):
         cams = reference_cameras(r, data["focal_px_1280"])
         if packed:
             names = sorted(folder.glob(f"{pair['id']}_*_left.jpg"))
+            keep = np.linspace(0, len(names) - 1, min(per_pair, len(names)))
+            names = [names[int(round(k))] for k in keep]
             images = [(cv2.imread(str(n)), cv2.imread(
                 str(n).replace("_left.jpg", "_right.jpg"))) for n in names]
         else:

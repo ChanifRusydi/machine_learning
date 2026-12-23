@@ -22,8 +22,12 @@ mkdir -p ~/dashcam_frames && tar -xzf dashcam_frames.tar.gz -C ~/dashcam_frames
 ./experiments/run_timing.sh       # once per power mode
 ```
 
+On an old Jetson Nano run `bash experiments/check_nano.sh` first; it lists what
+is installed. `setup_orin.sh` does not work there. Use the existing Python with
+`DASHCAM_PYTHON=/usr/bin/python3.8 ./experiments/run_timing.sh`.
+
 Each run prints a table and rewrites `~/dashcam_results.tar.gz`. Power is the
-board input (`VDD_IN` of `tegrastats`). Frames are read before the clock
+board input (`VDD_IN` or `POM_5V_IN` of `tegrastats`). Frames are read before the clock
 starts, so camera capture is not included. Old results are kept: every run
 adds one file.
 
