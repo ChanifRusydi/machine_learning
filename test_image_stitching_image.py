@@ -1,6 +1,8 @@
 import cv2
 import time
-from streamlit_app.image_stitching import image_stitching
+import sys
+sys.path.insert(0, "streamlit_app")
+from image_stitching import image_stitching
 
 import logging
 

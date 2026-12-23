@@ -6,13 +6,6 @@ except ModuleNotFoundError:
     import streamlit as st
 import cv2
 import logging
-try:
-    from streamlit_extras.switch_page_button import switch_page
-    from streamlit_extras.stateful_button import button as stateful_button
-except ModuleNotFoundError:
-    from pip._internal import main as pip 
-    pip(['install', 'streamlit-extras'])
-    from streamlit_extras.switch_page_button import switch_page
 
 st.set_page_config(layout="wide")
 
@@ -27,13 +20,13 @@ st.header("OpenCV and Streamlit")
 st.subheader("Please press the button based on your choice")
 Video_Page = st.button("Video Page")
 if Video_Page:
-    switch_page("video")
+    st.switch_page("pages/Video.py")
 Image_Page = st.button("Image Page")
 if Image_Page:
-    switch_page("image")
+    st.switch_page("pages/Image.py")
 Webcam_Page = st.button("Webcam Page")
 if Webcam_Page:
-    switch_page("webcam")
+    st.switch_page("pages/Webcam.py")
 
 # camera = cv2.VideoCapture(0)
 # ret, frame = camera.read()

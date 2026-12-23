@@ -17,6 +17,7 @@ on a Jetson Nano behind a Streamlit UI.
 | `*.ipynb` | Notebooks (YOLOv7 / YOLOv8 detection, stitching) |
 | `exp*.csv` | Training results (read by `YOLOv8Detection.ipynb`) |
 | `images/` | Sample / test images |
+| `experiments/` | Dual-camera tests: stitching quality, detections, speed and power (see its README) |
 | `results/` | Charts and class-count stats |
 | `paper/` | IEEE conference paper (`ieee-conference/`), MDPI drafts, templates |
 | `archive/` | Patches of old stashes kept for reference |
@@ -59,3 +60,7 @@ Also on GCS: `https://storage.googleapis.com/coco-traffic/YOLOv8%20model/exp8_CO
 ```bash
 streamlit run streamlit_app/streamlit_app.py --server.headless true
 ```
+
+The Webcam page aligns the two cameras by itself: it shows them side by side
+until about ten good frames are collected, then stores the alignment in
+`streamlit_app/camera_alignment.json`. Press **Recalibrate** after moving a camera.

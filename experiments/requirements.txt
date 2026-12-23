@@ -1,0 +1,7 @@
+# On JetPack 7.2 the torch wheels that come with ultralytics support the GPU.
+ultralytics>=8.4.230
+opencv-python<5
+numpy
+scipy
+scikit-image
+dill

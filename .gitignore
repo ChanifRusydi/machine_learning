@@ -48,3 +48,7 @@ venv/
 # --- OS / editor ---
 .DS_Store
 .vscode/
+
+# --- Paper experiments (videos stay in the bucket, results are per device) ---
+experiments/results/
+streamlit_app/camera_alignment.json
